@@ -80,15 +80,29 @@ DocTranslate/
 
 | 場景 | `LLM_BASE_URL` | `LLM_MODEL` | `LLM_API_KEY` |
 | --- | --- | --- | --- |
-| **DeepSeek（目前預設）** | `https://api.deepseek.com` | `deepseek-flash` | `sk-...` |
+| **Gemini 免費額度（目前預設）** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | AI Studio key |
+| DeepSeek（付費） | `https://api.deepseek.com` | `deepseek-flash` | `sk-...` |
 | 本地 GPU（vLLM） | `http://127.0.0.1:8000/v1` | `google/gemma-3-12b-it` | `EMPTY` |
 | 本地 Mac（Ollama） | `http://127.0.0.1:11434/v1` | `gemma3:12b` | `EMPTY` |
 | 無 GPU 現場（OpenRouter） | `https://openrouter.ai/api/v1` | `google/gemma-3-12b-it` | `sk-or-v1-...` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | `sk-...` |
 
-### 4.1 使用 DeepSeek
+### 4.1 使用 Gemini（免費、支援視覺）
 
-`backend/.env` 已預設為 DeepSeek，只需填入你的 key（**不要**放在前端）：
+到 <https://aistudio.google.com/apikey> 建一把免費 key，貼進 `backend/.env`：
+
+```ini
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_MODEL=gemini-2.5-flash
+LLM_API_KEY=AIza...
+```
+
+- 尾端不要再加 `/chat/completions`，程式會自動接上（`…/v1beta/openai/chat/completions`）。
+- 免費層有每分鐘 / 每日請求上限；超額回 `429`，前端會自動降級到本地 Tesseract。
+- **隱私提醒**：免費層的輸入可能被用於改善 Google 產品。處理客戶機密文件時請改用付費層或本地模型（vLLM / Ollama）。
+- key 只存在 `backend/.env`，該檔已被 `.gitignore` 排除，不會進前端、不會上傳 GitHub。
+
+### 4.2 使用 DeepSeek（付費）
 
 ```ini
 LLM_BASE_URL=https://api.deepseek.com    # 注意：沒有 /v1，程式會自動接 /chat/completions
