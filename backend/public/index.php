@@ -1,13 +1,26 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
+$autoload = __DIR__ . '/../vendor/autoload.php';
+$hasComposer = is_file($autoload);
+
 require __DIR__ . '/../src/config/db.php';
 require __DIR__ . '/../src/lib/response.php';
 require __DIR__ . '/../src/lib/auth.php';
+require __DIR__ . '/../src/lib/env.php';
 
-if (file_exists(__DIR__ . '/../.env')) {
-    Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->load();
+if ($hasComposer) {
+    require $autoload;
+}
+
+$envFile = __DIR__ . '/../.env';
+if (is_file($envFile)) {
+    if ($hasComposer && class_exists(\Dotenv\Dotenv::class)) {
+        Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->load();
+    } else {
+        // Composer not installed yet — still boot the API (PDF export needs mPDF).
+        loadEnvFile($envFile);
+    }
 }
 
 // PHP built-in server: let it serve real files, route the rest through us.

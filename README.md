@@ -9,16 +9,25 @@
 
 ---
 
-## 1. 現在就能跑（本機已配置完成）
+## 0. 全新環境安裝（給協作者）
 
-兩個進程已在背景啟動：
+```bash
+git clone https://github.com/singary-sudo/docTranslate.git
+cd docTranslate
+./setup.sh     # 檢查版本、建立 backend/.env、安裝 PHP/npm 依賴
+./start.sh     # 同時開 API :8080 與 PWA :4200（Ctrl+C 一起關）
+```
+
+完整安裝與排錯說明見 **[docs/SETUP.md](docs/SETUP.md)**。
+
+---
+
+## 1. 本機日常啟動
 
 | 服務 | 位址 |
 | --- | --- |
 | 前端 PWA | <http://localhost:4200> |
 | 後端 API | <http://localhost:8080> |
-
-日常啟動方式：
 
 ```bash
 # 終端 1 — 後端
@@ -28,7 +37,7 @@ cd backend && php -S 0.0.0.0:8080 -t public public/index.php
 cd frontend && npm start
 ```
 
-或用 VS Code：`Cmd+Shift+B` → `dev:all`。
+或用 VS Code：`Cmd+Shift+B` → `dev:all`；或在專案根目錄 `./start.sh`。
 
 > 本機 `.env` 預設 `DB_DRIVER=sqlite`，資料檔在 `database/docdemo.sqlite`，**無須安裝任何資料庫**即可演示。
 > 想改用 MySQL，見第 5 節。
