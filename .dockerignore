@@ -1,0 +1,9 @@
+node_modules
+vendor
+.git
+frontend/www
+frontend/.angular
+backend/public/app
+database/*.sqlite
+backend/.env
+**/.DS_Store

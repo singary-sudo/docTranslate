@@ -18,7 +18,16 @@ cd docTranslate
 ./start.sh     # 同時開 API :8080 與 PWA :4200（Ctrl+C 一起關）
 ```
 
-完整安裝與排錯說明見 **[docs/SETUP.md](docs/SETUP.md)**。
+完整安裝與排錯說明見 **[docs/SETUP.md](docs/SETUP.md)**；
+要公開給別人用（tunnel / 單一網址 / 免費雲端 / 虛擬主機）見 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
+
+單一網址模式（API 同時服務打包後的前端，無 CORS）：
+
+```bash
+npm --prefix frontend run build:deploy
+php -S 0.0.0.0:8080 -t backend/public backend/public/index.php
+# → http://localhost:8080/app/
+```
 
 ---
 

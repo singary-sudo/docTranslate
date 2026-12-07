@@ -8,6 +8,7 @@ backend/composer.phar
 # Build output
 frontend/www/
 frontend/.angular/
+backend/public/app/
 dist/
 
 # Env & local data

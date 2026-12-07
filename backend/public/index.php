@@ -14,6 +14,15 @@ if ($hasComposer) {
 }
 
 $envFile = __DIR__ . '/../.env';
+
+// Container/PaaS hosts inject real environment variables; PHP's default
+// variables_order omits "E", so mirror getenv() into $_ENV for config lookups.
+foreach (getenv() as $envKey => $envValue) {
+    if (!isset($_ENV[$envKey])) {
+        $_ENV[$envKey] = $envValue;
+    }
+}
+
 if (is_file($envFile)) {
     if ($hasComposer && class_exists(\Dotenv\Dotenv::class)) {
         Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->load();
@@ -38,6 +47,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
+
+// --- Serve the production PWA (`npm run build:deploy` → public/app) ---------
+// Single-origin deploy: one URL exposes both the SPA and /api, so no CORS setup
+// and only one host to share. Dev mode (no public/app) is unaffected.
+if (!str_starts_with($path, '/api/')) {
+    $appIndex = __DIR__ . '/app/index.html';
+
+    if (is_file($appIndex)) {
+        if ($path === '/') {
+            header('Location: /app/', true, 302);
+            exit;
+        }
+        if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . $path)) {
+            return false; // let the built-in server stream the static file
+        }
+        header('Content-Type: text/html; charset=utf-8');
+        readfile($appIndex); // SPA deep-link fallback
+        exit;
+    }
+}
 
 $routes = [
     ['POST', '#^/api/documents$#',           'endpoints/documents.php:create'],

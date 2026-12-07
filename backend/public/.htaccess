@@ -1,0 +1,25 @@
+# Apache / cPanel-style hosting (single-origin deploy)
+# Static files and the built SPA under /app are served directly; everything else
+# is routed to index.php, which answers /api/* and falls back to app/index.html.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Let real files/directories through untouched
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Everything else → PHP front controller
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+# Built assets are content-hashed, safe to cache hard
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2?|svg|png|jpg|jpeg|webp)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

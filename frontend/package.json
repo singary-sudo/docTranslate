@@ -6,6 +6,7 @@
   "scripts": {
     "start": "ng serve --proxy-config proxy.conf.json --port 4200",
     "build": "ng build",
+    "build:deploy": "ng build --configuration deploy",
     "watch": "ng build --watch --configuration development",
     "test:e2e": "node e2e/manual-flow.mjs",
     "test": "echo \"no unit tests yet\" && exit 0"

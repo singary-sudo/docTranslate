@@ -45,6 +45,17 @@
               "outputHashing": "all",
               "serviceWorker": false
             },
+            "deploy": {
+              "outputPath": {
+                "base": "../backend/public/app",
+                "browser": ""
+              },
+              "baseHref": "/app/",
+              "optimization": true,
+              "extractLicenses": true,
+              "outputHashing": "all",
+              "serviceWorker": false
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
