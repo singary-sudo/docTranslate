@@ -1,0 +1,79 @@
+/* Global application styles — DocBridge */
+
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/* Utility classes kept from the Ionic starter */
+.ion-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-gradient-header {
+  --background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+  --color: #fff;
+}
+
+.app-gradient-header ion-title {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  margin-right: 8px;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+}
+
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+  margin: 20px 4px 8px;
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+table.schema-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table.schema-table th,
+table.schema-table td {
+  border-bottom: 1px solid var(--ion-color-light-shade);
+  padding: 9px 6px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+table.schema-table th {
+  width: 38%;
+  color: var(--ion-color-medium-shade);
+  font-weight: 600;
+  font-size: 0.82rem;
+}

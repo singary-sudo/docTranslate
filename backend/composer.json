@@ -1,0 +1,22 @@
+{
+  "name": "docbridge/backend",
+  "description": "DocBridge — pluggable OCR gateway (PDO + mPDF)",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2",
+    "ext-pdo": "*",
+    "ext-curl": "*",
+    "ext-mbstring": "*",
+    "mpdf/mpdf": "^8.2",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "DocBridge\\": "src/"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

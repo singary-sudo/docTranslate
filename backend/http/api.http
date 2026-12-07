@@ -1,0 +1,47 @@
+@base = http://localhost:8080
+@token = demo-token-123
+
+### Health (no auth)
+GET {{base}}/api/health
+
+### List documents
+GET {{base}}/api/documents
+Authorization: Bearer {{token}}
+
+### Auth check (expect 401)
+GET {{base}}/api/documents
+
+### Create document
+POST {{base}}/api/documents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "客戶名片",
+  "source_type": "file",
+  "template_id": "business_card",
+  "raw_text": "ACME Corp / 陳大文 / 銷售總監",
+  "edited_text": "ACME Corp\n陳大文\n銷售總監",
+  "structured_data": { "name": "陳大文", "title": "銷售總監", "company": "ACME Corp" },
+  "ocr_engine": "cloud-vlm",
+  "model_name": "gemma-3-12b-it",
+  "duration_ms": 1850
+}
+
+### Document detail
+GET {{base}}/api/documents/1
+Authorization: Bearer {{token}}
+
+### PDF export
+GET {{base}}/api/documents/1/pdf
+Authorization: Bearer {{token}}
+
+### Dynamic schema OCR (paste base64 without data-url prefix)
+POST {{base}}/api/ocr
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "image": "<BASE64_STRING>",
+  "schema": { "company": "公司名", "phone": "電話" }
+}

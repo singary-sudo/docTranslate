@@ -1,0 +1,168 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-gradient-header">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home" text="" style="--color: #fff"></ion-back-button>
+    </ion-buttons>
+    <ion-title>校對與對比</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/tabs/stored" style="--color: #fff">
+        <ion-icon slot="start" name="folder-open-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" *ngIf="active as session">
+  <!-- Source + template -->
+  <div class="source-card">
+    <img [src]="session.previewUrl" alt="原始文檔" />
+    <div class="source-meta">
+      <div class="meta-row">
+        <ion-chip color="primary" outline="true">
+          <ion-icon name="grid-outline"></ion-icon>
+          {{ session.template.name }}
+        </ion-chip>
+        <ion-chip color="medium" outline="true">
+          <ion-icon name="document-outline"></ion-icon>
+          {{ session.sourceType === 'camera' ? '相機拍攝' : '本機檔案' }}
+        </ion-chip>
+      </div>
+      <p class="muted small">
+        同一張圖片可切換引擎重跑，結果會保留在下方對比。
+      </p>
+    </div>
+  </div>
+
+  <!-- Engine results comparison -->
+  <div class="section-label">引擎結果對比</div>
+
+  <ion-segment
+    scrollable="true"
+    [value]="selectedEngineId ?? ''"
+    (ionChange)="onResultSelect($any($event))"
+  >
+    <ion-segment-button *ngFor="let r of results" [value]="r.engineId">
+      <ion-label>
+        {{ r.engineLabel }}
+        <ion-badge color="success" *ngIf="r.structured">JSON</ion-badge>
+      </ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="result-meta" *ngIf="activeResult as result">
+    <span class="meta-item">
+      <ion-icon name="hardware-chip-outline"></ion-icon>
+      <span class="mono">{{ result.modelName || result.engineId }}</span>
+    </span>
+    <span class="meta-item">
+      <ion-icon name="time-outline"></ion-icon>
+      {{ result.durationMs }} ms
+    </span>
+    <span class="meta-item">
+      <ion-icon name="analytics-outline"></ion-icon>
+      {{ result.structured ? (structuredEntries.length + ' 個字段') : '純文字' }}
+    </span>
+  </div>
+
+  <div class="banner" *ngIf="banner" [ngClass]="banner.type">
+    <ion-icon
+      [name]="banner.type === 'danger' ? 'alert-circle-outline' : 'checkmark-circle-outline'"
+    ></ion-icon>
+    {{ banner.text }}
+  </div>
+
+  <!-- Structured data -->
+  <ion-card class="panel" *ngIf="structuredEntries.length > 0">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="grid-outline"></ion-icon>
+        結構化提取
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <table class="schema-table">
+        <tbody>
+          <tr *ngFor="let entry of structuredEntries">
+            <th>{{ entry.key }}</th>
+            <td>{{ entry.value }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </ion-card-content>
+  </ion-card>
+  <p class="muted small hint" *ngIf="activeResult && !activeResult.structured">
+    此引擎只輸出純文字，切換到「雲端 · 理解優先」可取得結構化字段。
+  </p>
+
+  <!-- Editable text -->
+  <ion-card class="panel">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="document-text-outline"></ion-icon>
+        校對文本
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-textarea
+        [(ngModel)]="editedText"
+        [autoGrow]="true"
+        [rows]="8"
+        fill="outline"
+        class="editor"
+        placeholder="識別結果將顯示於此，可直接編輯"
+      ></ion-textarea>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Re-run with other engines -->
+  <div class="section-label">用其他引擎重跑</div>
+  <div class="rerun-grid">
+    <ion-button
+      *ngFor="let p of providers"
+      fill="outline"
+      size="default"
+      class="rerun-btn"
+      [disabled]="!!running"
+      (click)="rerun(p)"
+    >
+      <ion-spinner *ngIf="running === p.id" name="dots" slot="start"></ion-spinner>
+      <ion-icon *ngIf="running !== p.id" slot="start" name="refresh-outline"></ion-icon>
+      {{ p.label }}
+    </ion-button>
+  </div>
+
+  <!-- Save -->
+  <ion-card class="panel save-panel">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="save-outline"></ion-icon>
+        儲存到伺服器
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-input
+        [(ngModel)]="title"
+        label="文檔標題"
+        labelPlacement="stacked"
+        fill="outline"
+        class="title-input"
+      ></ion-input>
+
+      <ion-button
+        expand="block"
+        size="large"
+        class="save-btn"
+        [disabled]="!canSave"
+        (click)="save()"
+      >
+        <ion-spinner *ngIf="saving" name="crescent" slot="start"></ion-spinner>
+        <ion-icon *ngIf="!saving" slot="start" name="save-outline"></ion-icon>
+        {{ saving ? '儲存中…' : '儲存並前往列表' }}
+      </ion-button>
+
+      <ion-note class="save-note">
+        將寫入 raw_text · edited_text · structured_data · engine · model · duration。
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

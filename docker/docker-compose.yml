@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: docbridge-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: docdemo
+      MYSQL_USER: docbridge
+      MYSQL_PASSWORD: docbridge
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - docbridge-mysql-data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: docbridge-vllm
+    profiles: ["gpu"]
+    restart: unless-stopped
+    command: >
+      --model google/gemma-3-12b-it
+      --host 0.0.0.0
+      --port 8000
+      --max-model-len 8192
+    ports:
+      - "8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+
+volumes:
+  docbridge-mysql-data:

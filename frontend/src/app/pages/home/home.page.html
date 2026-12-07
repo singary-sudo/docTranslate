@@ -1,0 +1,181 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-gradient-header">
+    <ion-title><span class="brand-dot"></span>DocBridge</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/tabs/stored" style="--color: #fff">
+        <ion-icon slot="start" name="folder-open-outline"></ion-icon>
+        已儲存{{ storedCount !== null ? ' (' + storedCount + ')' : '' }}
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <section class="hero">
+    <h1>把紙質文檔<br /><span>橋接</span>成數字資產</h1>
+    <p>引擎可熱插拔 · 提取模板可配置 · 橋本身不變</p>
+  </section>
+
+  <!-- 1. Capture -->
+  <ion-card class="panel">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="document-text-outline"></ion-icon>
+        1 · 拍照或選擇文檔
+      </ion-card-title>
+      <ion-card-subtitle>
+        {{ imageDataUrl ? '已就緒，可重新拍攝或直接識別' : '支援相機拍攝與本機圖片' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div *ngIf="imageDataUrl; else emptyState" class="preview">
+        <img [src]="imageDataUrl" alt="待識別文檔預覽" />
+        <div class="preview-actions">
+          <ion-button size="small" fill="solid" color="primary" (click)="takePhoto()">
+            <ion-icon slot="start" name="camera-outline"></ion-icon>
+            重拍
+          </ion-button>
+          <ion-button size="small" fill="outline" (click)="chooseFile()">
+            <ion-icon slot="start" name="images-outline"></ion-icon>
+            換檔
+          </ion-button>
+          <ion-button size="small" fill="clear" color="medium" (click)="clearImage()">
+            <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+            清除
+          </ion-button>
+        </div>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="dropzone">
+          <ion-icon name="cloud-upload-outline" class="dropzone-icon"></ion-icon>
+          <p>拍照，或從資料夾挑選一張單據</p>
+          <div class="dropzone-actions">
+            <ion-button (click)="takePhoto()">
+              <ion-icon slot="start" name="camera-outline"></ion-icon>
+              拍照
+            </ion-button>
+            <ion-button fill="outline" (click)="chooseFile()">
+              <ion-icon slot="start" name="images-outline"></ion-icon>
+              選擇檔案
+            </ion-button>
+          </div>
+        </div>
+      </ng-template>
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onFileChosen($event)"
+      />
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 2. Engine strategy -->
+  <ion-card class="panel">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="hardware-chip-outline"></ion-icon>
+        2 · 選擇識別引擎
+      </ion-card-title>
+      <ion-card-subtitle>策略模式註冊表，新增引擎自動出現在此</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-segment
+        scrollable="true"
+        [value]="engineId"
+        (ionChange)="onEngineChange($any($event))"
+      >
+        <ion-segment-button *ngFor="let p of providers" [value]="p.id">
+          <ion-label>{{ p.label }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <div class="engine-detail" *ngIf="selectedProvider as p">
+        <div class="engine-badge-row">
+          <ion-chip color="tertiary" outline="true">
+            <ion-icon name="layers-outline"></ion-icon>
+            {{ p.badge }}
+          </ion-chip>
+          <ion-chip color="success" outline="true" *ngIf="p.supportsStructured">
+            <ion-icon name="grid-outline"></ion-icon>
+            支援結構化
+          </ion-chip>
+          <ion-chip color="medium" outline="true" *ngIf="!p.supportsStructured">
+            <ion-icon name="document-outline"></ion-icon>
+            純文字
+          </ion-chip>
+        </div>
+        <p class="muted">{{ p.description }}</p>
+        <ion-note color="warning" *ngIf="structuredWarning">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          此引擎不支援結構化提取，將只輸出純文字（可用「雲端 · 理解優先」重跑取得字段）。
+        </ion-note>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 3. Template -->
+  <ion-card class="panel">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="grid-outline"></ion-icon>
+        3 · 提取模板
+      </ion-card-title>
+      <ion-card-subtitle>配置化 Schema，無需改代碼即可適應新業務</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-select
+        interface="action-sheet"
+        [value]="templateId"
+        (ionChange)="onTemplateChange($any($event))"
+        label="文檔類型"
+        labelPlacement="stacked"
+        fill="outline"
+        class="template-select"
+      >
+        <ion-select-option *ngFor="let t of templates" [value]="t.id">
+          {{ t.name }}
+        </ion-select-option>
+      </ion-select>
+
+      <p class="template-desc">{{ selectedTemplate.description }}</p>
+
+      <div class="schema-preview" *ngIf="selectedTemplate.schema as schema">
+        <span class="field-pill" *ngFor="let key of objectKeys(schema)">
+          <span class="mono">{{ key }}</span>
+          <em>{{ schema[key] }}</em>
+        </span>
+      </div>
+      <p class="muted" *ngIf="!selectedTemplate.schema">
+        純文字模式：完整轉錄，不限制字段。
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="error" *ngIf="error">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    {{ error }}
+  </div>
+
+  <ion-button
+    expand="block"
+    size="large"
+    class="recognize-btn"
+    [disabled]="!imageDataUrl || busy"
+    (click)="recognize()"
+  >
+    <ion-spinner *ngIf="busy" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!busy" slot="start" name="sparkles-outline"></ion-icon>
+    {{ busy ? '識別中…' : '開始識別' }}
+  </ion-button>
+
+  <p class="footnote">
+    首次使用本地引擎需下載約 15MB 語言包；雲端引擎需後端 /api/ocr 可達。
+  </p>
+</ion-content>

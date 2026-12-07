@@ -1,0 +1,143 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-gradient-header">
+    <ion-title>已儲存文檔</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" style="--color: #fff" [disabled]="loading">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        重新整理
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="error" *ngIf="error">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    {{ error }}
+  </div>
+
+  <div class="loading" *ngIf="loading && docs.length === 0">
+    <ion-spinner name="crescent"></ion-spinner>
+    <span>載入中…</span>
+  </div>
+
+  <div class="empty" *ngIf="!loading && docs.length === 0 && !error">
+    <ion-icon name="folder-open-outline"></ion-icon>
+    <h2>尚無儲存記錄</h2>
+    <p>完成一次識別與校對後，即可在此查看與匯出 PDF。</p>
+    <ion-button routerLink="/tabs/home" fill="outline">
+      <ion-icon slot="start" name="document-text-outline"></ion-icon>
+      開始識別
+    </ion-button>
+  </div>
+
+  <ion-card class="doc-card" *ngFor="let doc of docs" (click)="openDetail(doc)">
+    <ion-card-header>
+      <ion-card-title>{{ doc.title }}</ion-card-title>
+      <ion-card-subtitle>{{ asDate(doc.created_at) | date: 'yyyy-MM-dd HH:mm' }}</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="badge-row">
+        <ion-chip color="primary" outline="true">
+          <ion-icon name="grid-outline"></ion-icon>
+          {{ templateName(doc.template_id) }}
+        </ion-chip>
+        <ion-badge [color]="doc.ocr_engine === 'cloud-vlm' ? 'tertiary' : 'success'">
+          {{ engineLabel(doc.ocr_engine) }}
+        </ion-badge>
+        <ion-badge color="medium" *ngIf="doc.duration_ms !== null">
+          {{ doc.duration_ms }} ms
+        </ion-badge>
+      </div>
+
+      <ion-note class="model" *ngIf="doc.model_name">
+        <ion-icon name="hardware-chip-outline"></ion-icon>
+        <span class="mono">{{ doc.model_name }}</span>
+      </ion-note>
+
+      <div class="card-actions">
+        <ion-button
+          size="small"
+          fill="solid"
+          color="primary"
+          [disabled]="pdfBusy === doc.id"
+          (click)="$event.stopPropagation(); openPdf(doc)"
+        >
+          <ion-spinner *ngIf="pdfBusy === doc.id" name="dots" slot="start"></ion-spinner>
+          <ion-icon *ngIf="pdfBusy !== doc.id" slot="start" name="download-outline"></ion-icon>
+          PDF
+        </ion-button>
+        <ion-button size="small" fill="clear">
+          詳情
+          <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <p class="footnote" *ngIf="docs.length > 0">
+    共 {{ docs.length }} 筆 · 下拉可重新整理
+  </p>
+</ion-content>
+
+<ion-modal [isOpen]="detailOpen" (ionDismiss)="closeDetail()">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="app-gradient-header">
+        <ion-title>{{ detail?.title || '文檔詳情' }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeDetail()" style="--color: #fff">關閉</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="loading" *ngIf="detailLoading">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <ng-container *ngIf="detail as d">
+        <div class="badge-row">
+          <ion-chip color="primary" outline="true">{{ templateName(d.template_id) }}</ion-chip>
+          <ion-badge [color]="d.ocr_engine === 'cloud-vlm' ? 'tertiary' : 'success'">
+            {{ engineLabel(d.ocr_engine) }}
+          </ion-badge>
+          <ion-badge color="medium" *ngIf="d.duration_ms !== null">
+            {{ d.duration_ms }} ms
+          </ion-badge>
+        </div>
+
+        <div class="modal-banner" *ngIf="d.fallback_reason">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          {{ d.fallback_reason }}
+        </div>
+
+        <h3 class="section-label">結構化摘要</h3>
+        <table class="schema-table" *ngIf="detailEntries(d.structured_data).length > 0; else noStructured">
+          <tbody>
+            <tr *ngFor="let entry of detailEntries(d.structured_data)">
+              <th>{{ entry.key }}</th>
+              <td>{{ entry.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #noStructured>
+          <p class="muted small">此記錄沒有結構化字段。</p>
+        </ng-template>
+
+        <h3 class="section-label">校對文本</h3>
+        <pre class="text-block">{{ d.edited_text }}</pre>
+
+        <ion-button expand="block" class="pdf-btn" (click)="openPdf(d)">
+          <ion-icon slot="start" name="download-outline"></ion-icon>
+          匯出 PDF
+        </ion-button>
+      </ng-container>
+    </ion-content>
+  </ng-template>
+</ion-modal>

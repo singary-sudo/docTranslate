@@ -1,0 +1,148 @@
+ion-content {
+  --background: #f5f6fb;
+}
+
+.doc-card {
+  margin: 0 0 14px;
+  border-radius: 18px;
+  box-shadow: var(--docbridge-shadow);
+  border: 1px solid rgba(79, 70, 229, 0.08);
+  cursor: pointer;
+
+  ion-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  ion-card-subtitle {
+    font-size: 0.74rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  ion-chip {
+    height: 26px;
+    font-size: 0.72rem;
+    margin: 0;
+  }
+
+  ion-badge {
+    font-size: 0.68rem;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+}
+
+.model {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: var(--ion-color-medium-shade);
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+
+  ion-button {
+    --border-radius: 10px;
+    font-size: 0.78rem;
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 0;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+}
+
+.empty {
+  text-align: center;
+  padding: 56px 20px;
+
+  ion-icon {
+    font-size: 3.2rem;
+    color: rgba(79, 70, 229, 0.35);
+  }
+
+  h2 {
+    margin: 12px 0 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 18px;
+    font-size: 0.84rem;
+    color: var(--ion-color-medium);
+    line-height: 1.6;
+  }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.09);
+  color: #b91c1c;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+
+.footnote {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--ion-color-medium);
+  margin: 6px 0 24px;
+}
+
+.modal-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.13);
+  color: #92400e;
+  font-size: 0.78rem;
+  margin-bottom: 14px;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.text-block {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fff;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin: 0 0 18px;
+}
+
+.pdf-btn {
+  --border-radius: 12px;
+  margin-bottom: 24px;
+  font-weight: 700;
+}

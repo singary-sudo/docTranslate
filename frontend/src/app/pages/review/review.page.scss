@@ -1,0 +1,164 @@
+ion-content {
+  --background: #f5f6fb;
+}
+
+.source-card {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: var(--docbridge-shadow);
+  border: 1px solid rgba(79, 70, 229, 0.08);
+
+  img {
+    width: 104px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #0f172a;
+    flex-shrink: 0;
+  }
+}
+
+.source-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  ion-chip {
+    height: 26px;
+    font-size: 0.72rem;
+    margin: 0;
+  }
+}
+
+.small {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+
+.section-label {
+  margin-top: 20px;
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 6px 2px;
+  font-size: 0.76rem;
+  color: var(--ion-color-medium-shade);
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    ion-icon {
+      color: var(--ion-color-primary);
+      font-size: 0.95rem;
+    }
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin: 12px 0 4px;
+
+  &.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+  }
+
+  &.warning {
+    background: rgba(245, 158, 11, 0.13);
+    color: #92400e;
+  }
+
+  &.danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #b91c1c;
+  }
+}
+
+.panel {
+  margin: 14px 0;
+  border-radius: 18px;
+  box-shadow: var(--docbridge-shadow);
+  border: 1px solid rgba(79, 70, 229, 0.08);
+
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+
+    ion-icon {
+      color: var(--ion-color-primary);
+    }
+  }
+}
+
+.hint {
+  margin: 4px 6px 0;
+}
+
+.editor {
+  --border-radius: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.rerun-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.rerun-btn {
+  --border-radius: 12px;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.save-panel {
+  margin-bottom: 28px;
+}
+
+.title-input {
+  --border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.save-btn {
+  --border-radius: 14px;
+  --box-shadow: 0 16px 30px -18px rgba(79, 70, 229, 0.9);
+  font-weight: 700;
+}
+
+.save-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  text-align: center;
+  line-height: 1.5;
+}
